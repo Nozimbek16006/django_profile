@@ -1,10 +1,299 @@
+
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}My Website{% endblock %}</title>
+
+    <script>
+        const savedTheme = localStorage.getItem("website-theme");
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+        document.documentElement.dataset.theme =
+            savedTheme || (systemDark ? "dark" : "light");
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            color: #222;
+        }
+
+        [data-theme="dark"] body {
+            background: #181818;
+            color: #f5f5f5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Header */
+
+        header {
+            width: 100%;
+            border-bottom: 1px solid #ddd;
+            background: white;
+        }
+
+        [data-theme="dark"] header {
+            background: #242424;
+            border-color: #444;
+        }
+
+        .header-container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        nav a {
+            font-size: 14px;
+            color: #777;
+        }
+
+        nav a:hover {
+            color: #007bff;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .theme-btn {
+            padding: 7px 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: transparent;
+            color: inherit;
+        }
+
+        /* Main */
+
+        main {
+            width: 100%;
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        .content-wrapper {
+            padding: 25px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+
+        [data-theme="dark"] .content-wrapper {
+            background: #242424;
+            border-color: #444;
+        }
+
+        /* Django Messages */
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background: #e8f1ff;
+            color: #1755a5;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .message.success {
+            background: #d9f7df;
+            color: #187532;
+        }
+
+        .message.warning {
+            background: #fff1cc;
+            color: #936000;
+        }
+
+        .message.error {
+            background: #ffe0e0;
+            color: #a32020;
+        }
+
+        .close-message {
+            border: none;
+            background: none;
+            font-size: 18px;
+            color: inherit;
+        }
+
+        /* Footer */
+
+        footer {
+            border-top: 1px solid #ddd;
+            padding: 20px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        [data-theme="dark"] footer {
+            border-color: #444;
+        }
+
+        .footer-container {
+            max-width: 1100px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        @media (max-width: 650px) {
+            .header-container {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            nav {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .footer-container {
+                flex-direction: column;
+            }
+
+            .content-wrapper {
+                padding: 15px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
 </head>
+
 <body>
+
+<header>
+    <div class="header-container">
+
+        <a href="{% block brand_url %}/{% endblock %}" class="brand">
+            {% block brand_name %}My Website{% endblock %}
+        </a>
+
+        <nav>
+            {% block nav_items %}
+            {% endblock %}
+        </nav>
+
+        <div class="header-actions">
+            {% block topbar_actions %}
+                <button type="button" class="theme-btn" id="themeToggle">
+                    Theme
+                </button>
+
+                {% if user.is_authenticated %}
+                    <span>{{ user.username }}</span>
+                {% endif %}
+            {% endblock %}
+        </div>
+
+    </div>
+</header>
+
+<main>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    <span>{{ message }}</span>
+
+                    <button
+                        type="button"
+                        class="close-message"
+                        onclick="this.parentElement.remove()"
+                    >
+                        &times;
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}
+        <div class="content-wrapper">
+            Content goes here.
+        </div>
+    {% endblock %}
+
+</main>
+
+<footer>
+    <div class="footer-container">
+        <span>
+            {% block footer_left %}
+                © {% now "Y" %} My Website
+            {% endblock %}
+        </span>
+
+        <span>
+            {% block footer_right %}Django Project{% endblock %}
+        </span>
+    </div>
+</footer>
+
+<script>
+    const themeButton = document.getElementById("themeToggle");
+
+    if (themeButton) {
+        themeButton.addEventListener("click", function () {
+            const currentTheme = document.documentElement.dataset.theme;
+            const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+            document.documentElement.dataset.theme = nextTheme;
+
+            localStorage.setItem("website-theme", nextTheme);
+        });
+    }
+</script>
+
+{% block extra_js %}{% endblock %}
 
 </body>
 </html>
