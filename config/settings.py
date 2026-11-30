@@ -116,6 +116,11 @@ USE_I18N = True
 
 USE_TZ = True
 
+AUTH_USER_MODEL = 'users.CustomUser'
+
+CELERY_BROKER_URL = 'redis://192.168.1.22:6379/0'
+CELERY_RESULT_BACKEND = 'redis://192.168.1.22:6379/0'
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
