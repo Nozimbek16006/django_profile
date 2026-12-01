@@ -1,19 +1,23 @@
 import os
 from random import randint
 from datetime import timedelta
+
 from django.db import transaction
 from django.core.mail import send_mail
 from django.utils import timezone
+
 from .models import CustomUser, UserOTP
 from .tasks import send_otp_email
 
+
 class UserService:
+
     @staticmethod
     def generate_otp():
         return randint(100000, 999999)
 
     @staticmethod
-    def send_otp_mail(username, email, otp):
+    def send_otp_email(username, email, otp):
         send_mail(
             subject="Verify your OTP!",
             message=f"Hello {username}, Your OTP: {otp}",
@@ -37,6 +41,7 @@ class UserService:
         )
 
         otp = UserService.generate_otp()
+
         UserOTP.objects.create(
             user=user,
             otp=str(otp)
@@ -54,7 +59,8 @@ class UserService:
 
     @staticmethod
     @transaction.atomic
-    def virify_otp(otp: str):
+    def verify_otp(otp: str):
+
         try:
             obj_otp = UserOTP.objects.select_for_update().get(
                 otp=otp,
