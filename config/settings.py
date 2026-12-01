@@ -118,8 +118,11 @@ USE_TZ = True
 
 AUTH_USER_MODEL = 'users.CustomUser'
 
-CELERY_BROKER_URL = 'redis://192.168.1.22:6379/0'
-CELERY_RESULT_BACKEND = 'redis://192.168.1.22:6379/0'
+# CELERY_BROKER_URL = 'redis://192.168.1.22:6379/0'
+# CELERY_RESULT_BACKEND = 'redis://192.168.1.22:6379/0'
+
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
 
 
 # Static files (CSS, JavaScript, Images)
@@ -127,12 +130,20 @@ CELERY_RESULT_BACKEND = 'redis://192.168.1.22:6379/0'
 
 STATIC_URL = 'static/'
 
+LOGIN_URL = '/login/'
+
+MEDIA_URL = 'media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+LOGIN_REDIRECT_URL = '/'
+
 
 # EmailUTC
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.getenv('FROM_EMAIL')
+EMAIL_HOST_PASSWORD = os.getenv('HOST_PASSWORD')
